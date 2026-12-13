@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#00897B">
+<meta name="format-detection" content="telephone=no">
+<title>天平共育 · 社区家庭教育AI互助平台（二孩家庭版）</title>
+<style>
+/* ==================== 变量与基础 ==================== */
+:root{
+  --pri:#00897B;--pri2:#26A69A;--acc:#F9A825;
+  --bg:#F2F8F6;--card:#fff;--ink:#1f2a28;--sub:#586562;--line:#e2eeeb;
+  --ok:#2e7d32;--okbg:#eef7ef;--warn:#e65100;--warnbg:#fff5e9;--aibg:#e9f8f4;
+  --radius:16px;--sh:0 6px 20px rgba(13,94,84,.08);--sh-sm:0 2px 10px rgba(13,94,84,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+html.big{font-size:18px}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;overflow-x:hidden}
+body.lock{overflow:hidden}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
+a{color:var(--pri);text-decoration:none}
+.hidden{display:none!important}
+.muted{color:var(--sub);font-size:.85rem}
+
+/* ==================== 顶部栏 ==================== */
+/* 注意：顶栏不能加 backdrop-filter，否则会成为 fixed 子元素（底部导航）的包含块 */
+.appbar{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.appbar-in{display:flex;align-items:center;gap:8px;padding:8px 12px;min-height:54px}
+.logo{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
+.logo .mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;display:grid;place-items:center;font-size:.76rem;font-weight:800;flex:none;letter-spacing:.5px;box-shadow:0 4px 10px rgba(0,137,123,.26)}
+.logo-t{display:flex;flex-direction:column;min-width:0;line-height:1.3}
+.logo-t b{font-size:.98rem;color:var(--pri);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.3px}
+.logo-t small{font-size:.66rem;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tools{display:flex;align-items:center;gap:6px;flex:none}
+.tbtn{border:1px solid var(--line);background:#fff;border-radius:10px;height:36px;min-width:36px;padding:0 8px;font-size:.78rem;font-weight:700;color:var(--sub);display:inline-flex;align-items:center;justify-content:center;gap:4px;transition:.15s}
+.tbtn:active{background:#eaf7f4;transform:scale(.96)}
+.tbtn.role{color:var(--pri);border-color:#c9e8e3;background:#f1faf8;max-width:114px}
+.tbtn.role .ri{font-size:.9rem}
+#roleLabel{white-space:nowrap}
+
+/* ==================== 导航（手机＝底部标签栏） ==================== */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:repeat(6,1fr);
+  background:rgba(255,255,255,.98);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);padding:6px 2px calc(6px + env(safe-area-inset-bottom));
+  box-shadow:0 -4px 22px rgba(10,70,62,.07)}
+.nav button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;padding:3px 0;border-radius:12px;color:var(--sub);position:relative;min-height:48px}
+.nav button .ni{font-size:1.08rem;line-height:1}
+.nav button .nt{font-size:.62rem;font-weight:700;letter-spacing:.2px;white-space:nowrap}
+.nav button.on{color:var(--pri)}
+.nav button.on:before{content:"";position:absolute;top:-5px;width:20px;height:3px;border-radius:2px;background:var(--pri)}
+.nav button:active{background:#eef8f5}
+
+/* ==================== 布局 ==================== */
+.wrap{max-width:1080px;margin:0 auto;padding:14px 13px 18px}
+.sec-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:24px 0 12px;font-size:1.03rem;font-weight:800;line-height:1.4}
+.sec-title:before{content:"";width:5px;height:18px;border-radius:3px;background:var(--acc);flex:none}
+.sec-title small{font-weight:500;color:var(--sub);font-size:.74rem;flex-basis:100%;padding-left:13px;margin-top:-2px;line-height:1.5}
+.grid3,.grid2,.feats{display:grid;gap:10px}
+.grid3,.grid2{grid-template-columns:1fr}
+
+/* ==================== 首页 hero ==================== */
+.hero{background:linear-gradient(135deg,#00695C 0%,#00897B 58%,#26A69A 100%);color:#fff;border-radius:20px;padding:22px 18px;box-shadow:var(--sh);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-70px;top:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(249,168,37,.45),transparent 70%)}
+.hero .tag{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);padding:4px 10px;border-radius:999px;font-size:.68rem;line-height:1.6;margin-bottom:12px;position:relative;z-index:1}
+.hero h1{margin:0 0 10px;font-size:1.52rem;line-height:1.35;letter-spacing:.4px;position:relative;z-index:1}
+.hero p{margin:0 0 16px;color:#eefaf7;font-size:.86rem;line-height:1.7;position:relative;z-index:1}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:9px;position:relative;z-index:1}
+.acts .btn-pri{grid-column:1/-1}
+.btn{border:0;border-radius:12px;padding:12px 16px;font-weight:700;font-size:.9rem;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.15s}
+.btn:active{transform:scale(.98)}
+.btn-pri{background:var(--acc);color:#3a2a00;box-shadow:0 6px 16px rgba(249,168,37,.4)}
+.btn-ghost{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.4)}
+.btn-solid{background:var(--pri);color:#fff}
+.btn-line{background:#fff;color:var(--pri);border:1px solid var(--line)}
+.btn-sm{padding:8px 14px;font-size:.8rem;border-radius:10px;min-height:38px}
+
+/* ==================== 数据统计 ==================== */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:13px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center;box-shadow:var(--sh-sm)}
+.stat b{font-size:1.35rem;color:var(--pri);display:block;line-height:1.3;font-variant-numeric:tabular-nums}
+.stat span{font-size:.71rem;color:var(--sub);line-height:1.35;display:block;margin-top:2px}
+
+/* ==================== 卡片 ==================== */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--sh-sm)}
+.card h3{margin:0 0 5px;font-size:.96rem;line-height:1.45}
+.card p{margin:0;color:var(--sub);font-size:.83rem;line-height:1.65}
+.ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:1.1rem;background:var(--aibg);flex:none}
+.feat{display:flex;gap:12px;align-items:flex-start;padding:14px}
+.feat .ico{margin:0}
+.res{display:flex;gap:11px;align-items:flex-start;padding:13px 14px}
+.res .ico{width:38px;height:38px;font-size:1rem}
+
+.notice{background:var(--warnbg);border:1px solid #ffd9a8;color:#7a4a12;border-radius:12px;padding:11px 13px;font-size:.78rem;line-height:1.65;margin:14px 0}
+
+/* ==================== 徽标 ==================== */
+.badge{display:inline-block;font-size:.66rem;font-weight:700;padding:3px 8px;border-radius:999px;vertical-align:middle;white-space:nowrap;line-height:1.5}
+.b-ai{background:var(--aibg);color:#00695C}
+.b-staff{background:var(--okbg);color:var(--ok)}
+.b-parent{background:#e6f4f1;color:var(--pri)}
+.b-cat{background:#eef3f1;color:var(--sub)}
+
+/* ==================== 帖子卡片 ==================== */
+.ticket{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:10px;box-shadow:var(--sh-sm);cursor:pointer;transition:.15s}
+.ticket:active{transform:scale(.995);border-color:var(--pri2)}
+.ticket .t-top{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.ticket h4{margin:0;font-size:.94rem;line-height:1.5;flex:1;word-break:break-word}
+.ticket .t-top>.badge{flex:none;margin-top:1px}
+.ticket .meta{font-size:.71rem;color:var(--sub);margin:7px 0 0;display:flex;gap:4px 10px;flex-wrap:wrap;line-height:1.6}
+.ticket .excerpt{color:var(--sub);font-size:.83rem;margin:8px 0 0;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
+.ai-box{background:var(--aibg);border-left:3px solid var(--pri2);border-radius:10px;padding:11px 12px;margin-top:11px;font-size:.83rem;line-height:1.65}
+.ai-box .lab{font-weight:800;color:#00695C;font-size:.76rem;display:flex;align-items:center;gap:5px}
+.ai-box ol,.ai-box ul{margin:6px 0 0;padding-left:17px}
+.ai-box li{margin:5px 0}
+.talk{background:#fff;border:1px dashed #9fd3cb;border-radius:9px;padding:8px 10px;margin-top:8px;font-size:.8rem;color:#004d40;line-height:1.6}
+.staff-box{background:var(--okbg);border-left:3px solid var(--ok);border-radius:10px;padding:11px 12px;margin-top:10px;font-size:.83rem;line-height:1.65}
+.staff-box .lab{font-weight:800;color:var(--ok);font-size:.76rem;margin-bottom:2px}
+.ai-box .badge{background:#fff}
+.pending{color:var(--warn);font-weight:700;font-size:.75rem}
+
+/* ==================== 表单 ==================== */
+.form-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--sh-sm);margin-bottom:16px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:.79rem;font-weight:700;margin-bottom:6px;color:var(--ink)}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:12px 13px;font-family:inherit;font-size:16px;background:#fbfdfc;color:var(--ink);transition:.15s}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--pri2);box-shadow:0 0 0 3px rgba(38,166,154,.14)}
+.field textarea{min-height:110px;resize:vertical;line-height:1.6}
+.field select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23586562' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+.row{display:grid;gap:0}
+.form-card>.btn{width:100%}
+.pillrow{display:flex;gap:7px;flex-wrap:wrap;margin:6px 0 10px;align-items:center}
+.pillrow .tbtn{height:34px;font-size:.75rem;font-weight:600;border-radius:999px;padding:0 12px}
+.pillrow .muted{font-size:.78rem;width:100%;margin-bottom:2px}
+
+/* ==================== 弹层（手机＝底部抽屉） ==================== */
+.modal-mask{position:fixed;inset:0;background:rgba(16,34,31,.55);z-index:100;display:none;align-items:flex-end;justify-content:center;padding:0;overflow:hidden}
+.modal-mask.show{display:flex;animation:fade .2s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{background:#fff;border-radius:22px 22px 0 0;width:100%;max-width:760px;max-height:90vh;max-height:90dvh;display:flex;flex-direction:column;box-shadow:0 -12px 40px rgba(0,0,0,.25);animation:sheet .26s cubic-bezier(.22,.8,.3,1)}
+@keyframes sheet{from{transform:translateY(40px)}to{transform:translateY(0)}}
+.m-head{display:flex;align-items:center;justify-content:center;padding:8px 14px 4px;position:relative;flex:none}
+.m-head .h-bar{width:38px;height:4px;border-radius:2px;background:#dfe3ef}
+.icon-x{position:absolute;right:12px;top:6px;border:0;background:#eef3f1;width:32px;height:32px;border-radius:10px;font-size:.9rem;color:var(--sub);display:grid;place-items:center}
+.m-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 16px calc(22px + env(safe-area-inset-bottom))}
+.m-body h3{margin:0 0 5px;font-size:1.06rem;line-height:1.45;padding-right:4px}
+.t-body{font-size:.88rem;line-height:1.7;margin:10px 0 0;color:var(--ink)}
+.reply{border-top:1px dashed var(--line);padding:10px 0;font-size:.83rem;line-height:1.65}
+.reply .who{font-weight:800;font-size:.78rem}
+.reply .who.staff{color:var(--ok)}
+.reply .when{color:var(--sub);font-size:.71rem;margin-left:6px}
+.reply-form{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px;align-items:center}
+.reply-form input{border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-family:inherit;font-size:16px;background:#fbfdfc;color:var(--ink);min-width:0}
+.reply-form input:focus{outline:none;border-color:var(--pri2);box-shadow:0 0 0 3px rgba(38,166,154,.12)}
+.modal-block{border-top:1px dashed var(--line);margin-top:14px;padding-top:12px}
+.modal-block>b{font-size:.84rem;display:block;margin-bottom:4px}
+.modal textarea{width:100%;min-height:92px;border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-top:8px;font-family:inherit;font-size:16px;line-height:1.6;background:#fbfdfc;color:var(--ink)}
+.modal textarea:focus{outline:none;border-color:var(--pri2);box-shadow:0 0 0 3px rgba(38,166,154,.12)}
+
+/* ==================== 操作指南 ==================== */
+.guide-sec{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px;margin-bottom:11px;box-shadow:var(--sh-sm)}
+.guide-sec h3{margin:0 0 6px;font-size:.94rem;display:flex;gap:8px;align-items:center;line-height:1.5}
+.gitem{display:flex;gap:10px;padding:10px 0;border-top:1px dashed var(--line);font-size:.8rem;align-items:flex-start;cursor:pointer}
+.gitem:first-of-type{border-top:0}
+.gitem input{width:20px;height:20px;accent-color:var(--pri);margin:1px 0 0;flex:none}
+.gitem .g-txt{min-width:0;flex:1}
+.gitem b{display:block;font-size:.85rem;line-height:1.5}
+.gitem .g-txt span{display:block;color:var(--sub);font-size:.78rem;line-height:1.6;margin-top:2px}
+.guide-acts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:6px}
+
+/* ==================== 问卷与报告 ==================== */
+.survey-q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:10px}
+.survey-q .q{font-weight:700;margin-bottom:9px;font-size:.85rem;line-height:1.55}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.opt{border:1px solid var(--line);background:#fbfdfc;border-radius:10px;padding:9px 8px;font-size:.78rem;color:var(--sub);min-height:44px;line-height:1.35;transition:.15s}
+.opt.sel{background:var(--pri);color:#fff;border-color:var(--pri);box-shadow:0 4px 12px rgba(0,137,123,.24)}
+.report{background:linear-gradient(135deg,#e9f8f4,#fff8e1);border:1px solid #b2dfdb;border-radius:16px;padding:16px;margin-top:14px}
+.report h3{font-size:1rem;margin:0 0 3px}
+.bar{height:9px;background:#e3efec;border-radius:6px;overflow:hidden;margin:5px 0 12px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pri),var(--acc));border-radius:6px}
+.bar-row{display:flex;justify-content:space-between;gap:10px;font-size:.79rem;line-height:1.5}
+.bar-row span{flex:1;min-width:0}
+.res-card{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 13px;margin-bottom:10px;font-size:.83rem;line-height:1.65}
+.res-card ul{margin:5px 0 0;padding-left:17px}
+.res-card li{margin:4px 0}
+
+/* ==================== 课程卡片 ==================== */
+.class-card{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 13px;margin-bottom:10px;box-shadow:var(--sh-sm)}
+.class-date{min-width:58px;text-align:center;background:var(--pri);color:#fff;border-radius:11px;padding:7px 5px;flex:none}
+.class-date b{font-size:1.08rem;display:block;line-height:1.25}
+.class-date span{font-size:.66rem;opacity:.92;display:block}
+.class-card h4{margin:0;font-size:.9rem;line-height:1.45}
+.class-card p{margin:3px 0 0;color:var(--sub);font-size:.76rem;line-height:1.55}
+
+/* ==================== 提示条 ==================== */
+.toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(14px);background:#1f2a28;color:#fff;padding:10px 18px;border-radius:999px;font-size:.82rem;opacity:0;pointer-events:none;transition:.25s;z-index:200;max-width:calc(100% - 36px);text-align:center;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+footer{text-align:center;color:var(--sub);font-size:.72rem;padding:20px 16px calc(90px + env(safe-area-inset-bottom));border-top:1px solid var(--line);margin-top:22px;line-height:1.8}
+
+/* ==================== 桌面端还原 ==================== */
+@media(min-width:900px){
+  .appbar-in{max-width:1120px;margin:0 auto;padding:10px 22px;min-height:64px;gap:14px}
+  .logo{flex:none}
+  .logo .mark{width:38px;height:38px;font-size:.8rem}
+  .logo-t b{font-size:1.06rem}
+  .logo-t small{font-size:.72rem}
+  .nav{position:static;display:flex;gap:4px;background:none;border:0;box-shadow:none;padding:0;margin-left:8px;backdrop-filter:none;-webkit-backdrop-filter:none}
+  .nav button{flex-direction:row;gap:7px;min-height:38px;padding:8px 13px;border-radius:10px;font-size:.9rem;font-weight:600;color:var(--sub)}
+  .nav button .ni{font-size:.95rem}
+  .nav button .nt{font-size:.88rem;font-weight:600;letter-spacing:0}
+  .nav button.on{background:var(--pri);color:#fff}
+  .nav button.on:before{display:none}
+  .nav button:hover:not(.on){background:#e6f4f1;color:var(--pri)}
+  .nav button:active{background:transparent}
+  .tools{margin-left:auto;gap:8px}
+  .tbtn{height:38px;padding:0 11px;font-size:.82rem}
+  .wrap{max-width:1080px;padding:22px 20px 60px}
+  .hero{padding:34px 32px;border-radius:22px}
+  .hero .tag{font-size:.82rem;margin-bottom:14px}
+  .hero h1{font-size:1.9rem}
+  .hero p{font-size:.98rem;max-width:740px;margin-bottom:18px}
+  .acts{display:flex;gap:12px}
+  .acts .btn-pri{grid-column:auto}
+  .btn{min-height:auto;padding:11px 20px;font-size:.95rem}
+  .stats{grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
+  .stat{padding:16px;border-radius:var(--radius)}
+  .stat b{font-size:1.55rem}
+  .stat span{font-size:.83rem;margin-top:0}
+  .sec-title{font-size:1.22rem;margin:26px 0 14px;gap:10px;flex-wrap:nowrap}
+  .sec-title:before{width:6px;height:22px}
+  .sec-title small{flex-basis:auto;padding-left:0;font-size:.85rem;margin-top:0}
+  .grid3{grid-template-columns:repeat(3,1fr);gap:15px}
+  .grid2{grid-template-columns:repeat(2,1fr);gap:15px}
+  .feats{gap:15px}
+  .card{padding:19px;border-radius:var(--radius)}
+  .card h3{font-size:1.05rem;margin-bottom:8px}
+  .card p{font-size:.9rem}
+  .feat,.res{display:block;padding:19px}
+  .feat .ico,.res .ico{width:42px;height:42px;font-size:1.25rem;margin-bottom:10px}
+  .notice{font-size:.87rem;padding:12px 15px;margin:16px 0}
+  .ticket{padding:17px 18px;margin-bottom:13px}
+  .ticket h4{font-size:1.02rem}
+  .ticket .meta{font-size:.8rem;gap:12px}
+  .ticket .excerpt{font-size:.89rem;margin-top:9px}
+  .ai-box,.staff-box{font-size:.89rem;padding:12px 14px}
+  .ai-box .lab,.staff-box .lab{font-size:.82rem}
+  .badge{font-size:.74rem;padding:2px 9px}
+  .form-card{padding:20px;margin-bottom:18px}
+  .field label{font-size:.86rem}
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  .row .field{flex:1;min-width:180px;margin-bottom:12px}
+  .row .field.grow{flex:2}
+  .form-card>.btn{width:auto}
+  .pillrow{margin:8px 0 4px}
+  .pillrow .muted{width:auto;margin:0}
+  .pillrow .tbtn{height:auto;padding:7px 11px;font-size:.85rem;font-weight:700;border-radius:9px}
+  .modal-mask{align-items:flex-start;padding:40px 16px;overflow:auto}
+  .modal{border-radius:18px;max-height:none;display:block;padding:0;animation:none;margin:auto;position:relative}
+  .m-head{display:block;padding:0;position:static}
+  .m-head .h-bar{display:none}
+  .icon-x{position:absolute;right:24px;top:24px;background:#eef3f1}
+  .m-body{overflow:visible;padding:22px 24px 24px}
+  .m-body h3{font-size:1.2rem;margin-top:8px;padding-right:40px}
+  .reply{font-size:.89rem;padding:11px 0}
+  .reply .who{font-size:.83rem}
+  .reply .when{font-size:.76rem;margin-left:8px}
+  .reply-form input{font-size:.93rem}
+  .modal textarea{font-size:.93rem}
+  .guide-sec{padding:18px 20px;margin-bottom:14px}
+  .guide-sec h3{font-size:1.05rem;margin-bottom:10px}
+  .gitem{font-size:.9rem;padding:9px 0}
+  .gitem b{font-size:.9rem}
+  .gitem .g-txt span{font-size:.85rem}
+  .guide-acts{display:flex;gap:12px}
+  .survey-q{padding:15px 17px;margin-bottom:12px}
+  .survey-q .q{font-size:.95rem}
+  .opts{display:flex;gap:9px;flex-wrap:wrap}
+  .opt{border-radius:999px;padding:7px 15px;font-size:.87rem;min-height:auto}
+  .report{padding:22px;margin-top:16px}
+  .bar-row{font-size:.85rem}
+  .res-card{font-size:.9rem;padding:13px 15px}
+  .class-card{padding:14px 16px;margin-bottom:11px}
+  .class-date{min-width:64px;padding:8px 6px}
+  .class-date b{font-size:1.2rem}
+  .class-card h4{font-size:.98rem}
+  .class-card p{font-size:.84rem}
+  .toast{bottom:34px;font-size:.9rem}
+  footer{font-size:.82rem;padding:26px 18px 40px;margin-top:30px}
+}
+
+@media print{
+  .appbar,.nav,.tools,.btn,.form-card,.hero .acts,.modal-mask,.toast{display:none!important}
+  body{background:#fff}
+  .card,.ticket,.guide-sec{box-shadow:none;border:1px solid #ccc}
+  .wrap{padding:0}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="appbar">
+  <div class="appbar-in">
+    <div class="logo">
+      <span class="mark">天平</span>
+      <span class="logo-t"><b>天平共育</b><small>社区家庭教育 AI 互助平台</small></span>
+    </div>
+    <nav class="nav" id="nav" aria-label="主导航">
+      <button data-view="home" class="on" aria-current="page"><span class="ni">🏠</span><span class="nt">首页</span></button>
+      <button data-view="ask"><span class="ni">🤖</span><span class="nt">AI问答</span></button>
+      <button data-view="forum"><span class="ni">💬</span><span class="nt">家长论坛</span></button>
+      <button data-view="staff"><span class="ni">🧑‍🏫</span><span class="nt">工作人员</span></button>
+      <button data-view="guide"><span class="ni">📖</span><span class="nt">操作指南</span></button>
+      <button data-view="report"><span class="ni">📋</span><span class="nt">家庭评估</span></button>
+    </nav>
+    <div class="tools">
+      <button class="tbtn" id="fontBtn" type="button" aria-label="切换大字号">A+</button>
+      <button class="tbtn" id="speakBtn" type="button" aria-label="朗读当前页">🔊</button>
+      <button class="tbtn role" id="roleBtn" type="button" aria-label="切换家长或工作人员视角">
+        <span class="ri" id="roleIcon">👤</span><span id="roleLabel">家长</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ===== 视图：首页 ===== -->
+  <section id="view-home">
+    <div class="hero">
+      <span class="tag">案例二《倾斜的天平》 · 社区 × 学校 联合共建</span>
+      <h1>看见每一个孩子，<br>让爱的天平重新平衡</h1>
+      <p>这里是学校与社区共同搭建的家庭教育 AI 支持平台：家长可向 AI 助手提问并获得定制模拟方案，也能在家长论坛互助分享；社区工作人员（林老师）会在后台给出专业答复。平台同时提供二孩平等关爱操作指南、亲子沟通话术与家庭评估报告。</p>
+      <div class="acts">
+        <button class="btn btn-pri" data-go="ask">向 AI 提问</button>
+        <button class="btn btn-ghost" data-go="forum">进入家长论坛</button>
+        <button class="btn btn-ghost" data-go="guide">查看操作指南</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b id="stTickets">0</b><span>家长提问 / 帖子</span></div>
+      <div class="stat"><b id="stAI">0</b><span>AI 定制方案</span></div>
+      <div class="stat"><b id="stStaff">0</b><span>工作人员专业回复</span></div>
+      <div class="stat"><b id="stReports">0</b><span>家庭评估报告</span></div>
+    </div>
+
+    <div class="notice">📌 演示说明：本平台为课程作业交互原型。AI 方案由内置「二孩家庭家庭教育知识库」规则生成，正式上线需接入大模型与服务器后台；工作人员回复、家长帖子均为前端模拟数据，保存在本机浏览器。</div>
+
+    <h2 class="sec-title">平台能帮您做什么 <small>对应剧本最后一幕的 AI 平台设定</small></h2>
+    <div class="feats grid3">
+      <div class="card feat"><div class="ico">🤖</div><div><h3>AI 定制模拟方案</h3><p>输入孩子情况与家庭困扰，AI 给出分步建议、沟通话术与可对接资源。</p></div></div>
+      <div class="card feat"><div class="ico">💬</div><div><h3>家长互助论坛</h3><p>家长发帖提问、分享经验；有经验的家长把育儿心得发在论坛。</p></div></div>
+      <div class="card feat"><div class="ico">🧑‍🏫</div><div><h3>工作人员后台答复</h3><p>社区辅导员、学校老师在后台查看待回复问题，补充专业方案。</p></div></div>
+      <div class="card feat"><div class="ico">⚖️</div><div><h3>二孩平等关爱指南</h3><p>专属陪伴、冲突调解、不强迫谦让、看见老大兴趣，清单可勾选。</p></div></div>
+      <div class="card feat"><div class="ico">📋</div><div><h3>家庭评估报告</h3><p>定期收集问题生成家庭评估报告，社区持续跟进。</p></div></div>
+      <div class="card feat"><div class="ico">🤝</div><div><h3>政策与资源对接</h3><p>《家庭教育促进法》、社区指导中心、家长群、学校心理渠道指引。</p></div></div>
+    </div>
+
+    <h2 class="sec-title">剧本中的家庭 · 小宇与小萌</h2>
+    <div class="card"><p>二孩家庭里，哥哥小宇热爱画画，却总被要求“让着妹妹”；妹妹撕坏他画了很久的画，父母只看到他推人、不懂事，没看见他长久积压的委屈。一次冲突后小宇负气离家，被好心路人送到社区。在咨询室里，林老师用「爱的天平」和「家庭雕塑」让父母看见：<b>物质上的双份，不等于孩子感受到的爱与陪伴</b>。三周后，爸爸把小宇的画贴在墙上，妈妈开始倾听他；学校与社区共建的 AI 平台二维码，也在家长课上被家长们扫码使用。</p></div>
+
+    <h2 class="sec-title">近期社区共育课堂</h2>
+    <div id="homeClasses"></div>
+
+    <h2 class="sec-title">常用政策与资源</h2>
+    <div class="grid2" id="homeRes"></div>
+  </section>
+
+  <!-- ===== 视图：AI问答 ===== -->
+  <section id="view-ask" class="hidden">
+    <h2 class="sec-title">AI 问答 · 论坛式求助 <small>提问后 AI 先给方案，工作人员可补充专业答复</small></h2>
+    <div class="form-card">
+      <div class="row">
+        <div class="field grow"><label>问题标题</label><input id="qTitle" placeholder="例如：老二出生后，老大总觉得我们偏心怎么办？"></div>
+        <div class="field"><label>问题分类</label><select id="qCat"></select></div>
+      </div>
+      <div class="field"><label>具体描述（孩子年龄、排行、具体冲突与困扰）</label><textarea id="qBody" placeholder="描述越具体，AI 方案越有针对性……"></textarea></div>
+      <button class="btn btn-pri" id="askSubmit">提交并让 AI 生成方案</button>
+    </div>
+    <div class="pillrow muted">
+      <span class="muted">热门提问：</span>
+      <button class="tbtn" data-hot="二孩 偏心 公平 老大 妹妹">老大觉得偏心</button>
+      <button class="tbtn" data-hot="兄妹冲突 打架 撕画 推人 怎么处理">兄妹冲突处理</button>
+      <button class="tbtn" data-hot="孩子负气离家出走 情绪 安全">负气离家后沟通</button>
+      <button class="tbtn" data-hot="孩子什么都想自己做 包办 自主性">孩子想自己做</button>
+    </div>
+    <div id="askList"></div>
+  </section>
+
+  <!-- ===== 视图：家长论坛 ===== -->
+  <section id="view-forum" class="hidden">
+    <h2 class="sec-title">家长论坛 · 经验互助 <small>家长发帖、分享育儿经验，工作人员会巡回复核</small></h2>
+    <div class="form-card">
+      <div class="row">
+        <div class="field grow"><label>帖子标题</label><input id="pTitle" placeholder="分享您的经验，或提出您的困惑……"></div>
+        <div class="field"><label>板块</label><select id="pCat"></select></div>
+      </div>
+      <div class="field"><label>帖子内容</label><textarea id="pBody" placeholder="说说孩子的情况、您尝试过的办法和效果……"></textarea></div>
+      <button class="btn btn-solid" id="postSubmit">发布到家长论坛</button>
+    </div>
+    <div id="forumList"></div>
+  </section>
+
+  <!-- ===== 视图：工作人员后台 ===== -->
+  <section id="view-staff" class="hidden">
+    <h2 class="sec-title">工作人员后台 · 方案答复工作台 <small>演示环境：可切换为工作人员视角模拟后台</small></h2>
+    <div class="notice" id="staffGate"></div>
+    <div id="staffBody" class="hidden">
+      <div class="stats" id="staffStats"></div>
+      <div class="card" style="margin-bottom:14px"><h3>待回复问题队列</h3><p class="muted">家长提交的提问与帖子会进入队列；点击「撰写官方方案」，回复后将以「社区辅导员 / 林老师」标识展示在前台。</p></div>
+      <div id="staffList"></div>
+    </div>
+  </section>
+
+  <!-- ===== 视图：操作指南 ===== -->
+  <section id="view-guide" class="hidden">
+    <h2 class="sec-title">家庭教育操作指南（二孩家庭版） <small>源自家长课发放材料 · 可勾选打卡，进度自动保存</small></h2>
+    <div class="notice">本指南对应剧本第四幕《家庭教育操作指南》：二孩平等关爱、冲突处理与亲子沟通话术；政策咨询渠道见文末。</div>
+    <div id="guideWrap"></div>
+    <div class="guide-acts">
+      <button class="btn btn-line" onclick="window.print()">🖨️ 打印 / 存 PDF</button>
+      <button class="btn btn-solid" id="guideReset">清空打卡记录</button>
+    </div>
+  </section>
+
+  <!-- ===== 视图：家庭评估 ===== -->
+  <section id="view-report" class="hidden">
+    <h2 class="sec-title">家庭评估报告 <small>定期收集问题，社区持续跟进</small></h2>
+    <div class="form-card">
+      <p class="muted" style="margin-top:0">请家长根据近两周真实情况选择，提交后生成模拟评估报告，并提示已同步社区辅导员。</p>
+      <div id="surveyWrap"></div>
+      <button class="btn btn-pri" id="surveySubmit">生成家庭评估报告</button>
+    </div>
+    <div id="reportWrap"></div>
+  </section>
+
+</main>
+
+<footer>天平共育 · 社区家庭教育 AI 互助平台（课程演示原型）｜ 社区家庭教育指导中心 × 合作学校 联合共建<br>本页面为前端交互演示，AI 方案与后台回复均为本地模拟，正式使用需接入服务端与大模型。</footer>
+
+<div class="modal-mask" id="modalMask"><div class="modal" id="modalBox" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ==================== 数据配置 ==================== */
+const CFG={
+ name:'天平共育',
+ cats:['二孩关系','情绪与冲突','平等关爱','自主与陪伴','亲子沟通','政策与资源'],
+ kb:[
+ {k:['偏心','公平','二孩','老二','妹妹','弟弟','老大','哥哥','一视同仁','天平'],a:{steps:['先承认感受：告诉老大“你觉得被忽视，是真实的，爸爸妈妈听到了”，不急于辩解“我们没有偏心”。','区分“物质公平”与“情感公平”：吃穿双份不等于被看见，孩子更需要专属陪伴与肯定。','每天给每个孩子一段15分钟“专属时间”，由孩子决定做什么，家长只陪伴不评判。','不强迫“大的必须让小的”，冲突时先分别倾听双方，再一起协商规则。','具体夸奖老大的努力与兴趣（如画画、作业），并在家人面前肯定他。','必要时借助“爱的天平”等工具，让孩子把感受摆出来，父母共同回应。'],talk:['“爸爸妈妈以前只看到你让着妹妹，没看到你也需要被关心，对不起。”','“你是哥哥/姐姐，不代表你必须一直让步，你的感受同样重要。”'],res:['社区家庭教育指导中心','社区家长互助群','学校心理老师']}},
+ {k:['冲突','打架','推人','撕画','吵架','争抢','欺负','让着'],a:{steps:['先安全分开、安抚情绪，不在气头上评判对错。','分别倾听：先听老大委屈，再听老二感受，让每个孩子都被听见。','还原事实、区分行为与动机：撕画是冲动，推人是错误行为，需要修复。','教孩子用语言表达需求：“我不喜欢你撕我的画，我很生气”，而不是动手。','引导协商与修复：一起想办法补救（如一起补画、道歉），家长做调解者而非法官。','事后复盘家庭规则，避免“大的让小的”式简单裁决。'],talk:['“我看到你很生气，但推人会伤人，我们先冷静，再一起解决。”','“妹妹撕坏你的画，我们一起想办法补救，也会教她尊重别人的东西。”'],res:['社区家庭教育指导中心','亲子沟通话术指南','社区家长群']}},
+ {k:['离家','出走','跑出去','负气','失踪','安全','不回家'],a:{steps:['第一时间确保孩子人身安全，联系社区、学校与必要时报警，不要只在情绪上指责。','孩子回来后先连接情感：“你安全回来就好，爸爸妈妈很担心你”，暂缓追责。','等情绪平复后再倾听他离家的原因，承认他积压的委屈。','建立“生气可以说出来、可以先冷静，但不能不告而别”的家庭约定。','关注是否有持续情绪低落、自伤念头，必要时寻求专业心理支持。','社区工作人员可协助家庭回访与评估，形成持续支持。'],talk:['“我们先不批评你，先说说你当时心里有多难受，好吗？”'],res:['社区家庭教育指导中心','学校心理老师','未成年人保护与心理援助渠道']}},
+ {k:['包办','代替','自己做','自主','动手','做不好','主动性','收拾'],a:{steps:['这个阶段的孩子正在发展“自主性”，过度包办会打击自信心。','让孩子自己动手，做错、做慢都没关系，重点是练习过程。','把任务拆成小步骤，用“示范—陪同—放手—复盘”引导。','用鼓励替代替他收拾：“你已经尝试了，我们一起看看下一步怎么做。”','家长忍住立刻代劳的冲动，只在孩子求助时提供支持。'],talk:['“你想自己试试吗？做错了也没关系，我在旁边教你。”'],res:['家庭教育操作指南','社区共育体验课','家长互助群']}},
+ {k:['陪伴','关注','夸奖','画画','兴趣','表扬','忽视','关心','贴墙'],a:{steps:['每天留出不看手机的专属陪伴时间，认真听孩子讲他的兴趣与作品。','具体表扬过程而非空泛评价，例如“这幅画的颜色搭配很有想法”。','把孩子的作品展示在家中显眼位置（如贴在墙上），让他感受到被重视。','父亲主动参与陪伴与活动，减少“妈妈一个人照顾两个孩子”的失衡。','看见老大的情绪需求，避免把“懂事”当成理所当然。'],talk:['“爸爸/妈妈想认真看看你的画，给我讲讲它的故事好吗？”'],res:['社区家长群','社区共育体验课','家庭评估报告']}},
+ {k:['家长群','互助','经验','社区','课程','课堂','评估报告','政策','促进法','二维码','AI'],a:{steps:['扫码进入学校与社区共建的AI平台与社区家长群。','在论坛提出具体问题，AI先给方案，社区工作人员会补充专业答复。','参加社区共育体验课，领取《家庭教育操作指南》，学习平等关爱与沟通方法。','定期完成家庭评估问卷，社区据此生成家庭评估报告并持续跟进。','《家庭教育促进法》倡导父母平等关爱每个孩子、尊重独立人格，学校与社区可提供指导。'],talk:['“遇到养育难题不用一个人扛，AI、家长群和社区老师都在。”'],res:['社区家长群','每周共育体验课','家庭评估报告']}}
+],
+ fallback:{steps:['先补充孩子年龄、排行、具体冲突场景与您尝试过的办法，AI可给出更精准方案。','可先在「家长论坛」查看相似二孩家庭的经验，或由社区工作人员在后台补充答复。','若涉及离家出走、暴力或心理危机，请立即联系社区、学校或专业援助。'],talk:['“您可以先告诉我：冲突通常因什么开始？两个孩子当时分别说了什么？”'],res:['社区家庭教育指导中心','学校班主任/心理老师']},
+ seedTickets:[
+ {id:'t1',type:'ask',author:'小宇爸爸',cat:'平等关爱',title:'老二出生后，老大总觉得我们偏心，可我们吃穿都是双份啊？',body:'我们对两个孩子物质上一样，衣服买双份、玩具也没少买，可老大还是说我们偏心，宁愿自己一个人画画也不理我们，到底问题出在哪？',time:'2026-12-10 20:31',likes:15,ai:{steps:['先承认感受：告诉老大“你觉得被忽视，是真实的，爸爸妈妈听到了”，不急于辩解。','区分“物质公平”与“情感公平”：吃穿双份不等于被看见，孩子更需要专属陪伴与肯定。','每天给每个孩子一段15分钟“专属时间”，由孩子决定做什么。','不强迫“大的必须让小的”，冲突时先分别倾听双方，再一起协商规则。','具体夸奖老大的努力与兴趣，并在家人面前肯定他。'],talk:['“爸爸妈妈以前只看到你让着妹妹，没看到你也需要被关心，对不起。”'],res:['社区家庭教育指导中心','社区家长互助群','学校心理老师']},staff:{who:'林老师（社区咨询师）',text:'这位家长您好，您在物质上尽力做到了公平，这很不容易。但孩子能感受到的，往往不是物质堆砌，而是发自内心的关爱与陪伴。建议先从每天15分钟只属于老大的时间开始，认真看他的画、听他讲；冲突时先分别倾听，而不是直接要求哥哥让步。我们可以在社区指导中心做一次家庭雕塑，帮助全家看见彼此的感受。'}},
+ {id:'t2',type:'post',author:'轩轩妈妈',cat:'亲子沟通',title:'分享：每天给老大15分钟专属时间后，他愿意主动说话了',body:'以前总让哥哥让着妹妹，后来按老师说的，每天晚饭后陪老大看他画画、听他讲，不打断不评判。两周后他开始主动讲学校的事，还会把画拿给我看。',time:'2026-12-11 09:18',likes:24,ai:null,staff:{who:'林老师（社区咨询师）',text:'非常好的实践！专属时间的关键是“孩子主导、家长只听不评价”。也欢迎您在家长课上把经验分享给其他二孩家庭。'}},
+ {id:'t3',type:'ask',author:'朵朵妈妈',cat:'情绪与冲突',title:'兄妹抢东西，妹妹撕了哥哥的画，哥哥推了妹妹，该怎么处理？',body:'哥哥画了很久的画被妹妹撕坏，他一气之下推了妹妹，妹妹大哭。我们当时只批评了哥哥，现在想想是不是处理错了？',time:'2026-12-11 16:02',likes:9,ai:{steps:['先安全分开、安抚情绪，不在气头上评判对错。','分别倾听：先听老大委屈，再听老二感受。','还原事实、区分行为与动机：撕画是冲动，推人是错误行为，需要修复。','教孩子用语言表达需求，而不是动手。','引导协商与修复：一起补画、道歉，家长做调解者而非法官。'],talk:['“我看到你很生气，但推人会伤人，我们先冷静，再一起解决。”'],res:['社区家庭教育指导中心','亲子沟通话术指南','社区家长群']},staff:null},
+ {id:'t4',type:'post',author:'小宇妈妈',cat:'情绪与冲突',title:'孩子负气离家找回来后，我们先没有批评他',body:'上次小宇跑出去被路人送到社区，找回来后我们忍住没骂，先问他安不安全、听他说委屈。他哭了，我们也意识到平时忽略了他。',time:'2026-12-12 21:05',likes:21,ai:null,staff:{who:'林老师（社区咨询师）',text:'你们做得很对：先连接情感、再处理事情。建议和孩子约定“生气可以说、可以先冷静，但不能不告而别”，并持续参加社区家长群与家庭评估，必要时寻求心理支持。'}}
+],
+ guide:[
+ {t:'一、二孩平等关爱清单（可勾选）',icon:'⚖️',items:[{id:'g1',t:'每天专属陪伴时间',d:'给每个孩子至少15分钟“只属于他”的时间，由孩子主导，家长不看手机、不评判。'},{id:'g2',t:'看见并肯定老大',d:'关注老大的兴趣、作品与努力，具体表扬，把作品展示在家中显眼位置。'},{id:'g3',t:'不强迫“大的让小的”',d:'冲突时先分别倾听，再一起协商，避免简单用“你是哥哥/姐姐”裁决。'},{id:'g4',t:'区分物质公平与情感公平',d:'吃穿双份之外，更要给足陪伴、关注与情绪回应。'},{id:'g5',t:'公平规则共同约定',d:'和孩子一起制定分享、轮流、尊重物品的家庭规则，规则对两个孩子一致。'},{id:'g6',t:'接纳每个孩子的情绪',d:'允许老大表达委屈与嫉妒，不贴“不懂事”“小心眼”标签。'}]},
+ {t:'二、兄妹冲突处理六步法',icon:'🤝',items:[{id:'g7',t:'第一步：安全分开、安抚情绪',d:'先把孩子分开，确认没有受伤，等情绪平复再处理。'},{id:'g8',t:'第二步：分别倾听',d:'先听老大的委屈，再听老二的感受，让双方都被听见。'},{id:'g9',t:'第三步：还原事实',d:'客观描述发生了什么，区分“冲动行为”和“错误行为”。'},{id:'g10',t:'第四步：教表达而非动手',d:'教孩子用“我感到……因为……我希望……”表达需求。'},{id:'g11',t:'第五步：协商与修复',d:'一起想补救办法，如补画、归还、道歉，家长做调解者。'},{id:'g12',t:'第六步：复盘规则',d:'事后一起复盘，完善家庭规则，避免重复冲突。'}]},
+ {t:'三、亲子沟通话术（替换旧习惯）',icon:'💬',items:[{id:'g13',t:'把“让着妹妹”换成共情',d:'“你是哥哥要让着妹妹” → “妹妹撕了你的画，你一定很生气，我先听听。”'},{id:'g14',t:'把指责换成担心',d:'“你怎么又推人” → “我看到你很生气，但推人会伤人，我们先冷静。”'},{id:'g15',t:'先连接再纠正',d:'孩子负气回来时先说“你安全回来就好，爸爸妈妈很担心”，暂缓追责。'},{id:'g16',t:'具体夸奖',d:'不说“你真棒”，而说“你这幅画的颜色和故事都很有想法。”'},{id:'g17',t:'示范道歉与修复',d:'家长做错时主动向孩子道歉，示范如何修复关系。'}]},
+ {t:'四、政策与社会支持渠道',icon:'🤝',items:[{id:'g18',t:'《家庭教育促进法》',d:'父母应平等关爱每个孩子，尊重孩子独立人格；学校、社区可提供家庭教育指导。'},{id:'g19',t:'社区家庭教育指导中心',d:'家庭咨询、家访、家长课、家庭雕塑与评估报告，可联系社区辅导员预约。'},{id:'g20',t:'社区家长群与体验课',d:'持续答疑、经验分享，定期收集问题生成家庭评估报告。'},{id:'g21',t:'学校心理老师/班主任',d:'在校适应、同伴关系与情绪支持，可与家庭协同。'},{id:'g22',t:'未成年人保护与心理援助',d:'遇到离家出走、暴力或心理危机，及时联系社区、学校与专业援助渠道。'}]}
+ ],
+ classes:[
+ {d:'12/16 周六',t:'社区共育体验课·二孩家庭专场',desc:'AI平台实操 + 二孩平等沟通 + 冲突调解情景演练。'},
+ {d:'12/23 周六',t:'“爱的天平”家庭雕塑工作坊',desc:'由社区咨询师林老师带领，看见每个孩子未说出口的感受。'},
+ {d:'01/06 周六',t:'家庭评估回访与家长互助分享会',desc:'解读家庭评估报告，家长分享真实改变。'}
+ ],
+ res:[
+ {n:'社区家庭教育指导中心',d:'家庭咨询、家访、家长课与评估报告，可联系社区辅导员预约。',tag:'社区'},
+ {n:'学校班主任/心理老师',d:'在校表现、同伴关系与情绪支持，家校协同。',tag:'学校'},
+ {n:'社区家长互助群',d:'经验分享、AI问答与工作人员答疑，扫码加入。',tag:'互助'},
+ {n:'《家庭教育促进法》咨询',d:'了解父母家庭教育责任与学校、社区支持义务。',tag:'政策'},
+ {n:'未成年人保护与心理援助',d:'离家出走、暴力、心理危机等紧急情况的求助渠道。',tag:'支持'},
+ {n:'社区共育体验课',d:'每周家长课，领取《家庭教育操作指南》。',tag:'课程'}
+ ],
+ survey:[
+ {q:'老大是否感到被忽视或“偏心”？',o:['完全没有','偶尔有','经常觉得','明确表达过委屈']},
+ {q:'兄妹冲突的频率与处理方式？',o:['很少冲突','偶有冲突能协商','冲突较多常靠批评','常以推搡/哭闹结束']},
+ {q:'父母能否分别倾听两个孩子的感受？',o:['经常可以','有时可以','多由家长裁决','很少分别倾听']},
+ {q:'老大的兴趣与成就是否被看见和夸奖？',o:['经常具体肯定','偶尔表扬','多关注妹妹','几乎忽略']},
+ {q:'孩子情绪表达与安全状况？',o:['能正常表达','偶尔压抑','常赌气/关门','有离家或自伤风险']},
+ {q:'是否使用社区AI平台/家长群/评估？',o:['已在用并受益','了解并尝试','尚未使用','暂不需要']}
+ ],
+ reportTips:['本周为老大安排一段15分钟“专属时间”，认真听他讲兴趣与作品。','冲突时先分别倾听、再协商修复，避免简单要求“大的让小的”。','把老大的一幅作品展示在家中显眼位置，并给出具体表扬。','若出现离家出走、持续情绪低落或自伤念头，请立即联系社区、学校与专业心理支持。','坚持参加社区家长群与体验课，定期更新家庭评估报告。']
+};
+
+/* ==================== 状态存储 ==================== */
+const KEY='tianping_platform_v1';
+let S=load();
+function load(){
+  try{
+    const raw=localStorage.getItem(KEY);if(!raw)return null;
+    const o=JSON.parse(raw);if(!o||typeof o!=='object')return null;
+    o.role=o.role||'parent';o.tickets=o.tickets||[];o.likes=o.likes||{};
+    o.replies=o.replies||{};o.checks=o.checks||{};o.reports=o.reports||[];o.surveyAns=o.surveyAns||{};
+    return o;
+  }catch(e){return null;}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function seed(){return {role:'parent',tickets:JSON.parse(JSON.stringify(CFG.seedTickets)),likes:{},replies:{},checks:{},reports:[],surveyAns:{}};}
+if(!S)S=seed();
+
+/* ==================== 工具函数 ==================== */
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200);}
+function now(){const d=new Date();const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;}
+function answerAI(q){const text=q.toLowerCase();let best=null,bs=0;for(const it of CFG.kb){let sc=0;for(const k of it.k){if(text.includes(k.toLowerCase()))sc+=k.length;}if(sc>bs){bs=sc;best=it.a;}}return best||CFG.fallback;}
+
+/* ==================== 路由 ==================== */
+function route(v){
+  $$('#nav button').forEach(b=>{const on=b.dataset.view===v;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+  $$('main section').forEach(s=>s.classList.toggle('hidden',s.id!=='view-'+v));
+  if(v==='ask')renderAsk();
+  if(v==='forum')renderForum();
+  if(v==='staff')renderStaff();
+  if(v==='guide')renderGuide();
+  if(v==='report'){renderSurvey();renderReport();}
+  if(v==='home')renderHome();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ==================== 帖子卡片 ==================== */
+function ticketCard(t){
+  const liked=S.likes[t.id];
+  const ai=t.ai
+    ? `<div class="ai-box"><div class="lab">🤖 AI 定制方案</div><ol>${t.ai.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>${t.ai.talk?`<div class="talk">🗣️ 参考话术：${esc(t.ai.talk[0])}</div>`:''}${t.ai.res?`<div class="tags">${t.ai.res.map(r=>`<span class="badge b-cat">${esc(r)}</span>`).join('')}</div>`:''}</div>`
+    : (t.type==='ask'?'<div class="ai-box"><div class="lab">🤖 AI 正在生成方案…</div></div>':'');
+  const stBox=t.staff?`<div class="staff-box"><div class="lab">🧑‍🏫 ${esc(t.staff.who)} · 工作人员方案</div>${esc(t.staff.text)}</div>`:'';
+  return `<div class="ticket" data-id="${t.id}">
+    <div class="t-top">
+      <h4>${esc(t.title)}</h4>
+      <span class="badge ${t.type==='ask'?'b-ai':'b-parent'}">${t.type==='ask'?'AI问答':'家长帖'}</span>
+    </div>
+    <div class="meta"><span>👤 ${esc(t.author)}</span><span>🏷️ ${esc(t.cat)}</span><span>🕒 ${esc(t.time)}</span><span>👍 ${t.likes+(liked?1:0)}</span></div>
+    <p class="excerpt">${esc(t.body)}</p>
+    ${ai}${stBox}
+    <div class="tags">${t.staff?'<span class="badge b-staff">已获工作人员回复</span>':'<span class="badge b-cat pending">待工作人员回复</span>'}<span class="badge b-cat">点击查看详情</span></div>
+  </div>`;
+}
+
+/* ==================== 各视图渲染 ==================== */
+function renderAsk(){const list=S.tickets.filter(t=>t.type==='ask').sort((a,b)=>b.time.localeCompare(a.time));$('#askList').innerHTML=list.length?list.map(ticketCard).join(''):'<div class="card muted">还没有提问，快来提出第一个问题吧。</div>';}
+function renderForum(){const list=S.tickets.filter(t=>t.type==='post').sort((a,b)=>b.time.localeCompare(a.time));$('#forumList').innerHTML=list.length?list.map(ticketCard).join(''):'<div class="card muted">论坛还没有帖子。</div>';}
+
+function renderHome(){
+  $('#stTickets').textContent=S.tickets.length;
+  $('#stAI').textContent=S.tickets.filter(t=>t.ai).length;
+  $('#stStaff').textContent=S.tickets.filter(t=>t.staff).length;
+  $('#stReports').textContent=S.reports.length;
+  $('#homeClasses').innerHTML=CFG.classes.map(c=>{
+    const [m,d]=c.d.split(' ')[0].split('/');
+    return `<div class="class-card"><div class="class-date"><b>${d}</b><span>${m}月</span></div><div><h4>${esc(c.t)}</h4><p>${esc(c.desc)}</p></div></div>`;
+  }).join('');
+  $('#homeRes').innerHTML=CFG.res.map(r=>{
+    const ic=r.tag==='政策'?'📜':r.tag==='社区'?'🏘️':r.tag==='学校'?'🏫':r.tag==='课程'?'🎓':'🤝';
+    return `<div class="card res"><div class="ico">${ic}</div><div><h3>${esc(r.n)} <span class="badge b-cat">${esc(r.tag)}</span></h3><p>${esc(r.d)}</p></div></div>`;
+  }).join('');
+}
+
+function renderStaff(){
+  const gate=$('#staffGate'),body=$('#staffBody');
+  if(S.role!=='staff'){
+    gate.classList.remove('hidden');
+    gate.innerHTML='当前为<b>家长视角</b>。工作人员后台用于模拟社区辅导员答复，请点击右上角「👤 家长」按钮切换为工作人员视角。';
+    body.classList.add('hidden');return;
+  }
+  gate.classList.add('hidden');body.classList.remove('hidden');
+  const pend=S.tickets.filter(t=>!t.staff),done=S.tickets.filter(t=>t.staff);
+  $('#staffStats').innerHTML=`<div class="stat"><b>${S.tickets.length}</b><span>全部提问/帖子</span></div><div class="stat"><b>${pend.length}</b><span>待回复</span></div><div class="stat"><b>${done.length}</b><span>已回复</span></div><div class="stat"><b>${S.reports.length}</b><span>评估报告</span></div>`;
+  $('#staffList').innerHTML=pend.concat(done).map(t=>`<div class="ticket" data-id="${t.id}">
+    <div class="t-top"><h4>${esc(t.title)}</h4><span class="badge ${t.staff?'b-staff':'pending'}">${t.staff?'已回复':'待回复'}</span></div>
+    <div class="meta"><span>👤 ${esc(t.author)}</span><span>🏷️ ${esc(t.cat)}</span><span>🕒 ${esc(t.time)}</span></div>
+    <p class="excerpt">${esc(t.body)}</p>
+    ${t.staff?`<div class="staff-box"><div class="lab">${esc(t.staff.who)}</div>${esc(t.staff.text)}</div>`:''}
+    <div style="margin-top:10px"><button class="btn btn-sm btn-solid" data-staff="${t.id}">${t.staff?'修改工作人员方案':'撰写官方方案'}</button></div>
+  </div>`).join('');
+}
+
+function renderGuide(){
+  $('#guideWrap').innerHTML=CFG.guide.map(g=>`<div class="guide-sec"><h3>${g.icon} ${esc(g.t)}</h3>${g.items.map(i=>`<label class="gitem"><input type="checkbox" data-gid="${i.id}" ${S.checks[i.id]?'checked':''}><span class="g-txt"><b>${esc(i.t)}</b><span>${esc(i.d)}</span></span></label>`).join('')}</div>`).join('');
+}
+
+function renderSurvey(){
+  $('#surveyWrap').innerHTML=CFG.survey.map((q,qi)=>`<div class="survey-q"><div class="q">${qi+1}. ${esc(q.q)}</div><div class="opts">${q.o.map((o,oi)=>`<button class="opt ${S.surveyAns[qi]===oi?'sel':''}" data-qi="${qi}" data-oi="${oi}">${esc(o)}</button>`).join('')}</div></div>`).join('');
+}
+
+function renderReport(){
+  const box=$('#reportWrap');
+  if(!S.reports.length){box.innerHTML='<div class="card muted">尚未生成报告。完成上方问卷后，这里会显示家庭评估报告。</div>';return;}
+  const r=S.reports[S.reports.length-1];
+  box.innerHTML=`<div class="report"><h3>📋 家庭评估报告（模拟）</h3><p class="muted">生成时间：${esc(r.time)} ｜ 综合得分 ${r.avg} 分 ｜ 已同步社区辅导员 · 林老师</p>
+    ${r.bars.map(b=>`<div style="margin-top:11px"><div class="bar-row"><span>${esc(b.q)}</span><b>${b.score}%</b></div><div class="bar"><i style="width:${b.score}%"></i></div></div>`).join('')}
+    <div class="res-card" style="margin-top:14px"><div>🤝</div><div><b>社区跟进建议</b><ul>${CFG.reportTips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div></div>
+    <p class="muted">说明：本报告为前端演示，不构成专业诊断；正式版将由社区工作人员结合访谈与量表生成。</p></div>`;
+}
+
+/* ==================== 详情弹层 ==================== */
+function openTicket(id){
+  const t=S.tickets.find(x=>x.id===id);if(!t)return;
+  const oldBody=document.querySelector('#modalBox .m-body');
+  const oldScroll=oldBody?oldBody.scrollTop:0;
+  const replies=(S.replies[id]||[]).map(r=>`<div class="reply"><span class="who ${r.staff?'staff':''}">${esc(r.who)}</span><span class="when">${esc(r.time)}</span><div>${esc(r.text)}</div></div>`).join('');
+  const ai=t.ai?`<div class="ai-box"><div class="lab">🤖 AI 定制方案</div><ol>${t.ai.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>${t.ai.talk?`<div class="talk">🗣️ 参考话术：${esc(t.ai.talk[0])}</div>`:''}${t.ai.res?`<div class="tags">${t.ai.res.map(r=>`<span class="badge b-cat">${esc(r)}</span>`).join('')}</div>`:''}</div>`:(t.type==='ask'?'<div class="ai-box"><div class="lab">🤖 AI 正在生成方案…</div></div>':'');
+  const staffBox=t.staff?`<div class="staff-box"><div class="lab">🧑‍🏫 ${esc(t.staff.who)} · 工作人员方案</div>${esc(t.staff.text)}</div>`:'';
+  const staffEdit=S.role==='staff'?`<div class="modal-block"><b>工作人员官方方案</b><textarea id="staffText" placeholder="以社区辅导员/老师身份撰写专业答复…">${t.staff?esc(t.staff.text):''}</textarea><button class="btn btn-sm btn-pri" id="staffSave" style="margin-top:8px;width:100%">发布官方方案</button></div>`:'';
+  $('#modalBox').innerHTML=`<div class="m-head"><span class="h-bar"></span><button class="icon-x" type="button" aria-label="关闭" onclick="closeModal()">✕</button></div>
+    <div class="m-body">
+      <h3>${esc(t.title)}</h3>
+      <div class="meta muted">👤 ${esc(t.author)} · 🏷️ ${esc(t.cat)} · 🕒 ${esc(t.time)} · 👍 ${t.likes+(S.likes[t.id]?1:0)}</div>
+      <p class="t-body">${esc(t.body)}</p>
+      ${ai}${staffBox}
+      <div class="modal-block"><b>家长留言 / 经验分享</b>${replies||'<p class="muted" style="font-size:.8rem;margin:4px 0">还没有留言，来分享您的经验吧。</p>'}
+        <div class="reply-form"><input id="replyText" placeholder="写下您的经验或追问…" enterkeyhint="send"><button class="btn btn-sm btn-solid" id="replyBtn">留言</button></div>
+      </div>
+      ${staffEdit}
+      <div style="margin-top:14px"><button class="btn btn-sm btn-line" id="likeBtn" style="width:100%">👍 点赞 ${t.likes+(S.likes[t.id]?1:0)}</button></div>
+    </div>`;
+  $('#modalMask').classList.add('show');
+  document.body.classList.add('lock');
+  const nb=document.querySelector('#modalBox .m-body');
+  if(nb)nb.scrollTop=oldScroll;
+
+  $('#replyBtn').onclick=()=>{
+    const v=$('#replyText').value.trim();if(!v)return;
+    if(!S.replies[id])S.replies[id]=[];
+    S.replies[id].push({who:S.role==='staff'?'社区辅导员（工作人员）':'家长',text:v,time:now(),staff:S.role==='staff'});
+    save();openTicket(id);toast('留言已发布');
+  };
+  $('#likeBtn').onclick=()=>{S.likes[id]=!S.likes[id];save();openTicket(id);};
+  const sb=$('#staffSave');
+  if(sb)sb.onclick=()=>{
+    const v=$('#staffText').value.trim();
+    if(!v)return toast('请填写方案内容');
+    t.staff={who:'林老师（社区咨询师）',text:v};save();closeModal();renderStaff();renderAsk();renderForum();renderHome();
+    toast('官方方案已发布，前台已更新');
+  };
+}
+function closeModal(){
+  $('#modalMask').classList.remove('show');
+  document.body.classList.remove('lock');
+}
+
+/* ==================== 发布 ==================== */
+function submitTicket(type){
+  let title,body,cat;
+  if(type==='post'){title=$('#pTitle').value.trim();body=$('#pBody').value.trim();cat=$('#pCat').value;}
+  else{title=$('#qTitle').value.trim();body=$('#qBody').value.trim();cat=$('#qCat').value;}
+  if(!title||!body)return toast('请填写标题和内容');
+  const t={id:'t'+Date.now(),type,author:S.role==='staff'?'工作人员':'家长用户',cat,title,body,time:now(),likes:0,ai:null,staff:null};
+  S.tickets.unshift(t);save();
+  if(type==='ask'){renderAsk();$('#qTitle').value='';$('#qBody').value='';}
+  else{renderForum();$('#pTitle').value='';$('#pBody').value='';}
+  toast('已发布，AI 正在生成方案…');
+  setTimeout(()=>{t.ai=answerAI(title+' '+body);save();if(type==='ask')renderAsk();else renderForum();renderHome();toast('AI 方案已生成');},850);
+}
+
+/* ==================== 事件绑定 ==================== */
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button[data-view]');if(b)route(b.dataset.view);});
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');
+  if(g){route(g.dataset.go);return;}
+  const card=e.target.closest('.ticket[data-id]');
+  if(card){openTicket(card.dataset.id);return;}
+});
+$('#modalMask').addEventListener('click',e=>{if(e.target.id==='modalMask')closeModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modalMask').classList.contains('show'))closeModal();});
+
+$('#askSubmit').onclick=()=>submitTicket('ask');
+$('#postSubmit').onclick=()=>submitTicket('post');
+$$('[data-hot]').forEach(b=>b.onclick=()=>{$('#qBody').value=b.dataset.hot;$('#qTitle').value=b.dataset.hot;});
+
+$('#roleBtn').onclick=()=>{
+  S.role=S.role==='staff'?'parent':'staff';save();
+  syncRole();renderStaff();
+  toast(S.role==='staff'?'已进入工作人员后台视角':'已回到家长视角');
+  route(S.role==='staff'?'staff':'home');
+};
+function syncRole(){
+  $('#roleLabel').textContent=S.role==='staff'?'工作人员':'家长';
+  $('#roleIcon').textContent=S.role==='staff'?'🧑‍🏫':'👤';
+  $('#roleBtn').setAttribute('aria-label',S.role==='staff'?'当前：工作人员视角，点击切换为家长':'当前：家长视角，点击切换为工作人员');
+}
+$('#fontBtn').onclick=()=>{document.documentElement.classList.toggle('big');toast('字号已切换');};
+$('#speakBtn').onclick=()=>{
+  if(!('speechSynthesis' in window))return toast('当前浏览器不支持语音朗读');
+  if(speechSynthesis.speaking){speechSynthesis.cancel();toast('已停止朗读');return;}
+  const u=new SpeechSynthesisUtterance(document.querySelector('main').innerText.slice(0,1200));
+  u.lang='zh-CN';speechSynthesis.cancel();speechSynthesis.speak(u);toast('正在朗读当前页面');
+};
+$('#guideReset').onclick=()=>{S.checks={};save();renderGuide();toast('打卡记录已清空');};
+document.addEventListener('change',e=>{if(e.target.matches('[data-gid]')){S.checks[e.target.dataset.gid]=e.target.checked;save();}});
+document.addEventListener('click',e=>{
+  const o=e.target.closest('.opt[data-qi]');
+  if(o){S.surveyAns[+o.dataset.qi]=+o.dataset.oi;save();renderSurvey();}
+});
+$('#surveySubmit').onclick=()=>{
+  const ans=S.surveyAns;
+  if(Object.keys(ans).length<CFG.survey.length)return toast('请完成全部题目');
+  const bars=CFG.survey.map((q,i)=>({q:q.q,score:[100,72,45,18][ans[i]]}));
+  const avg=Math.round(bars.reduce((a,b)=>a+b.score,0)/bars.length);
+  S.reports.push({time:now(),bars,avg});save();renderReport();renderHome();
+  toast('评估报告已生成并同步社区辅导员');
+};
+
+/* ==================== 初始化 ==================== */
+function init(){
+  $('#qCat').innerHTML=CFG.cats.map(c=>`<option>${c}</option>`).join('');
+  $('#pCat').innerHTML=CFG.cats.map(c=>`<option>${c}</option>`).join('');
+  syncRole();renderHome();renderSurvey();renderReport();
+}
+init();
+</script>
+</body>
+</html>
